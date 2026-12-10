@@ -6,9 +6,26 @@ from yaramo.base_element import BaseElement
 from yaramo.geo_node import GeoNode
 from yaramo.node import Node
 from yaramo.vacancy_section import VacancySection
+from enum import Enum
 
 if TYPE_CHECKING:
     from yaramo.signal import Signal, SignalDirection
+
+
+class Electrification(Enum):      # follows OSM values for key "electrified"
+    NOT_ELECTRIFIED = 0
+    CONTACT_LINE = 1
+    RAIL = 2
+    FOURTH_RAIL = 3
+    ELECTRIFIED = 4         # ussed, if electrification system not known.
+
+class RailwayUsage(Enum):   # what the track is used for. Follows OSM values for usage and service.
+    MAIN = 0
+    BRANCH = 1
+    SIDING = 2
+    YARD = 3
+    CROSSOVER = 4
+    SPUR = 5
 
 
 class Edge(BaseElement):
@@ -29,7 +46,13 @@ class Edge(BaseElement):
         intermediate_geo_nodes: List[GeoNode] = None,
         signals: list[Signal] = None,
         maximum_speed: int = None,
-        tags: dict = None,
+        railway_route_number: int = None,   # Most probably use int as railway_route_number (Streckennummer). Might still be necessary to use str instead.
+        name: str = None,
+        gauge: int = None,      # given in mm, should cover all commonly used gauges.
+        electrification: Electrification = None,
+        usage: RailwayUsage = None,
+
+
         **kwargs,
     ):
         """
@@ -57,7 +80,11 @@ class Edge(BaseElement):
             self.length = float(self.length)
         self.maximum_speed = maximum_speed
         self.vacancy_section = vacancy_section
-        self.tags = tags
+        self.railway_route_number = railway_route_number
+        self.name = name
+        self.gauge = gauge
+        self.electrification = electrification
+        self.usage = usage
 
     def is_node_connected(self, other_node) -> bool:
         return self.node_a == other_node or self.node_b == other_node
